@@ -1,19 +1,25 @@
+import os
+
+from dotenv import load_dotenv
 from pymongo import MongoClient
 from pymongo.errors import ConnectionFailure, ServerSelectionTimeoutError
 
-# Agregar la URI de conexión a tu base de datos
-MONGO_URI = "mongodb+srv://mayorivera08_db_user:W49tyjtcbQsJtO49@cluster0.k8ctrhf.mongodb.net/?appName=Cluster0:"
+# Lee las variables del archivo .env (en Render se definen como variables de entorno)
+load_dotenv()
 
-# Crear una instancia del cliente de MongoDB y asignar un tiempo de espera para la seleccion del servidor
-client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=3000)
-# Crear la base de datos y la coleccion 
+MONGO_URL = os.getenv("MONGO_URL")
+if not MONGO_URL:
+    raise RuntimeError("Falta la variable MONGO_URL en el .env o en el entorno")
+
+# Cliente de MongoDB con tiempo de espera para la seleccion del servidor
+client = MongoClient(MONGO_URL, serverSelectionTimeoutMS=3000)
+
+# Base de datos y coleccion
 db = client.dataap
 collection = db.trainee
 
 try:
-    # Intentar obtener información del servidor para verificar la conexión.
-    client.server_info()
-    client.admin.command('ping')
-    print("Conexión exitosa a MongoDB")
+    client.admin.command("ping")
+    print("Conexion exitosa a MongoDB")
 except (ConnectionFailure, ServerSelectionTimeoutError) as e:
-    print(f"Error de conexión a MongoDB: {e}")
+    print(f"Error de conexion a MongoDB: {e}")
